@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมลูกโป่งแตก</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #87CEEB;
+            font-family: sans-serif;
+            text-align: center;
+            overflow: hidden;
+        }
+        #info {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            z-index: 100;
+        }
+        #start-btn {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 15px 40px;
+            font-size: 24px;
+            background: #FF4500;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .balloon {
+            position: absolute;
+            width: 70px;
+            height: 90px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            cursor: pointer;
+            bottom: -100px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="info">คะแนน: <span id="score">0</span> | เวลา: <span id="time">30</span></div>
+    <button id="start-btn">เริ่มเล่น</button>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const scoreEl = document.getElementById('score');
+        const timeEl = document.getElementById('time');
+
+        let score = 0;
+        let timeLeft = 30;
+        let gameTimer = null;
+        let spawnTimer = null;
+
+        const colors = ['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FF33F3', '#33FFF3'];
+
+        startBtn.addEventListener('click', startGame);
+
+        function startGame() {
+            score = 0;
+            timeLeft = 30;
+            scoreEl.textContent = score;
+            timeEl.textContent = timeLeft;
+            startBtn.style.display = 'none';
+
+            // ลบลูกโป่งเก่าออก
+            document.querySelectorAll('.balloon').forEach(b => b.remove());
+
+            // ตัวนับเวลา
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                timeEl.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            // สร้างลูกโป่งทุกๆ 0.5 วินาที
+            spawnTimer = setInterval(createBalloon, 500);
+        }
+
+        function createBalloon() {
+            const balloon = document.createElement('div');
+            balloon.className = 'balloon';
+
+            // สุ่มสี
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            balloon.style.backgroundColor = randomColor;
+
+            // สุ่มตำแหน่งแนวนอน
+            const maxLeft = window.innerWidth - 80;
+            balloon.style.left = Math.max(10, Math.floor(Math.random() * maxLeft)) + 'px';
+
+            document.body.appendChild(balloon);
+
+            // สุ่มความเร็ว
+            const speed = Math.random() * 3 + 2; 
+
+            // อนิเมชันลอยขึ้น
+            let bottom = -100;
+            const floatTimer = setInterval(() => {
+                bottom += speed;
+                balloon.style.bottom = bottom + 'px';
+
+                if (bottom > window.innerHeight + 100) {
+                    clearInterval(floatTimer);
+                    balloon.remove();
+                }
+            }, 16);
+
+            // ฟังก์ชันเมื่อกดจิ้มลูกโป่ง (รองรับทั้งเมาส์และนิ้วสัมผัส)
+            function pop() {
+                score += 10;
+                scoreEl.textContent = score;
+                clearInterval(floatTimer);
+                balloon.remove();
+            }
+
+            balloon.addEventListener('pointerdown', pop);
+        }
+
+        function endGame() {
+            clearInterval(gameTimer);
+            clearInterval(spawnTimer);
+            alert('หมดเวลา! คุณทำได้ ' + score + ' คะแนน');
+            startBtn.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
